@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic RAG System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Agentic RAG System</h1>
+            <p>Upload documents, manage your vector database, and chat with your data</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-navigation">
+            <button class="tab-button active" data-tab="upload">
+                📁 Document Upload
+            </button>
+            <button class="tab-button" data-tab="database">
+                🗄️ Vector Database
+            </button>
+            <button class="tab-button" data-tab="chat">
+                💬 Chat & Query
+            </button>
+
+        </nav>
+
+        <main>
+            <!-- Document Upload Tab -->
+            <section id="upload-tab" class="tab-content active">
+                <div class="tab-header">
+                    <h2>📁 Document Upload & Processing</h2>
+                    <p>Upload your documents and watch them get processed through the pipeline</p>
+                </div>
+
+                <!-- Document Upload Section -->
+                <div class="upload-section">
+                    <div class="section-header">
+                        <h3>📁 Document Upload</h3>
+                        <p>Upload documents to process and index in the vector database</p>
+                    </div>
+                    
+                    <!-- Chunk Size Configuration -->
+                    <div class="chunk-config-section">
+                        <h4>🔧 Chunk Size Configuration</h4>
+                        <p>Adjust chunk size to balance between accuracy and performance</p>
+                        
+                        <div class="chunk-config-controls">
+                            <div class="chunk-size-slider">
+                                <label for="chunkSizeSlider">Chunk Size: <span id="chunkSizeValue">1024</span> characters</label>
+                                <input type="range" id="chunkSizeSlider" min="256" max="4096" value="1024" step="256">
+                                <div class="chunk-size-presets">
+                                    <button class="preset-btn" data-size="256">Small (256)</button>
+                                    <button class="preset-btn" data-size="512">Medium (512)</button>
+                                    <button class="preset-btn active" data-size="1024">Large (1024)</button>
+                                    <button class="preset-btn" data-size="2048">XL (2048)</button>
+                                    <button class="preset-btn" data-size="4096">XXL (4096)</button>
+                                </div>
+                            </div>
+                            
+                            <div class="chunk-overlap-control">
+                                <label for="chunkOverlapSlider">Overlap: <span id="chunkOverlapValue">200</span> characters</label>
+                                <input type="range" id="chunkOverlapSlider" min="0" max="500" value="200" step="50">
+                            </div>
+                        </div>
+                        
+                        <div class="chunk-size-info">
+                            <div class="info-card">
+                                <h5>📊 Impact Analysis</h5>
+                                <ul>
+                                    <li><strong>Small chunks (256-512):</strong> High precision, more granular retrieval</li>
+                                    <li><strong>Medium chunks (1024):</strong> Balanced precision and recall</li>
+                                    <li><strong>Large chunks (2048+):</strong> Better context, lower precision</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📄</div>
+                        <p>Drag and drop files here or click to browse</p>
+                        <p class="file-types">Supported: PDF, DOCX, TXT</p>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt" style="display: none;">
+                    </div>
+                    
+                    <div class="upload-list" id="uploadList"></div>
+                </div>
+
+                <!-- Pipeline Status Section -->
+                <div class="pipeline-section">
+                    <h3>⚙️ Processing Pipeline</h3>
+                    <div class="pipeline-status" id="pipelineStatus">
+                        <p>No documents being processed</p>
+                    </div>
+                    
+                    <!-- Progress Bar and Stages -->
+                    <div class="processing-progress" id="processingProgress" style="display: none;">
+                        <div class="progress-header">
+                            <h4>Processing Document</h4>
+                            <div class="progress-percentage" id="progressPercentage">0%</div>
+                        </div>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="progressBar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="processing-stages">
+                            <div class="stage" id="stageLoading">
+                                <div class="stage-icon">📄</div>
+                                <div class="stage-content">
+                                    <div class="stage-title">Loading Document</div>
+                                    <div class="stage-description" id="stageLoadingDesc">Preparing to load document...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stage" id="stageProcessing">
+                                <div class="stage-icon">✂️</div>
+                                <div class="stage-content">
+                                    <div class="stage-title">Processing & Chunking</div>
+                                    <div class="stage-description" id="stageProcessingDesc">Breaking document into chunks...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stage" id="stageIndexing">
+                                <div class="stage-icon">🔍</div>
+                                <div class="stage-content">
+                                    <div class="stage-title">Indexing & Embeddings</div>
+                                    <div class="stage-description" id="stageIndexingDesc">Creating vector embeddings...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stage" id="stageComplete">
+                                <div class="stage-icon">✅</div>
+                                <div class="stage-content">
+                                    <div class="stage-title">Complete</div>
+                                    <div class="stage-description" id="stageCompleteDesc">Document ready for querying</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="processing-message" id="processingMessage">
+                            <p>Processing your document...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vector Database Tab -->
+            <section id="database-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>🗄️ Vector Database Explorer</h2>
+                    <p>Comprehensive view of your Weaviate database, collections, embeddings, and semantic search capabilities</p>
+                </div>
+
+                <!-- Database Status Section -->
+                <div class="database-section">
+                    <div class="section-header">
+                        <h3>Database Overview</h3>
+                        <div class="header-actions">
+                            <button id="refreshDbStatus" class="refresh-btn">🔄 Refresh</button>
+                            <button id="cleanDbBtn" class="clean-btn">🗑️ Clean All</button>
+                        </div>
+                    </div>
+                    <div class="database-status" id="databaseStatus">
+                        <div class="status-loading">
+                            <p>Loading database status...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collections Explorer Section -->
+                <div class="collections-explorer-section">
+                    <div class="section-header">
+                        <h3>Collections Explorer</h3>
+                        <div class="header-actions">
+                            <button id="exploreCollectionsBtn" class="explore-btn">🔍 Explore Collections</button>
+                            <button id="showEmbeddingsBtn" class="embeddings-btn">📊 Show Embeddings</button>
+                        </div>
+                    </div>
+                    <div class="collections-explorer" id="collectionsExplorer">
+                        <p>Click "Explore Collections" to view detailed information about your collections and embeddings.</p>
+                    </div>
+                </div>
+
+                <!-- Collection Details Section -->
+                <div class="collection-details-section">
+                    <h3>Collection Details</h3>
+                    <div class="collection-selector-container">
+                        <select id="collectionSelector" class="collection-select">
+                            <option value="">Select a collection to explore...</option>
+                        </select>
+                        <button id="loadCollectionDetails" class="load-btn">📋 Load Details</button>
+                    </div>
+                    <div class="collection-details" id="collectionDetails">
+                        <p>Select a collection above to view detailed information including documents, embeddings, and metadata.</p>
+                    </div>
+                </div>
+
+                <!-- Semantic Search Tester Section -->
+                <div class="semantic-search-section">
+                    <h3>Semantic Search Tester</h3>
+                    <div class="search-tester">
+                        <div class="search-input-group">
+                            <input type="text" id="searchQuery" placeholder="Enter a search query to test semantic search..." class="search-input">
+                            <button id="testSearchBtn" class="search-btn">🔍 Test Search</button>
+                        </div>
+                        <div class="search-results" id="searchResults">
+                            <p>Enter a query above to test semantic search across your collections.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Embeddings Visualization Section -->
+                <div class="embeddings-visualization-section">
+                    <h3>Embeddings Information</h3>
+                    <div class="embeddings-info" id="embeddingsInfo">
+                        <p>Click "Show Embeddings" to view detailed embedding statistics and vector information.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Tab -->
+            <section id="chat-tab" class="tab-content">
+                <div class="tab-header">
+                    <h2>💬 Chat with Your Data</h2>
+                    <p>Ask questions about your uploaded documents and get intelligent responses</p>
+                </div>
+
+                <!-- Chat Section -->
+                <div class="chat-section">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message system">
+                                <p>Hello! I'm your AI assistant. Upload some documents in the Document Upload tab 
+                                   and I'll help you find information from them.</p>
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" id="messageInput" 
+                                   placeholder="Ask me anything about your documents...">
+                            <button id="sendButton">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html> 
